@@ -93,14 +93,14 @@ speedupskill/
 ### 4.3 Why this shape and not the alternatives
 
 - **vs. relying on `npx skills add jjcm/speedupskill`:** works today and we keep the repo layout compatible with it (that's why `skills/makefaster/`), and docs mention it as the power-user/CI path. But the brand front door must be `npx makefaster` — one word, ours, no third-party CLI UX in the middle, no prompt-flow changes we don't control.
-- **vs. Claude plugin marketplace / Codex `$skill-installer` / Cursor "Remote Rule (GitHub)":** three different per-vendor flows, each worth a docs footnote, none acceptable as the primary instruction ("open Cursor sidebar → Customize → Rules → Add Rule → Remote Rule…" is not a landing-page CTA).
+- **vs. Claude plugin marketplace / Codex `$skill-installer` / Cursor "Remote Rule (GitHub)":** three different per-vendor flows, each worth a docs footnote, none acceptable as the primary instruction ("open Cursor sidebar → Customize → Rules → Add Rule → Remote Rule…" is not a landing-page CTA). Note that npm is not a distribution channel any of these vendors natively understand — which is fine, because our CLI just writes standard files to disk. Cheap optional add-on later: an Agent Plugins manifest (`plugin.json` per agent-plugins.org) at the repo root makes this same Git repo installable via the Cursor Marketplace and team marketplaces without changing anything else; do it post-launch if at all.
 - **vs. a fat CLI that runs measurements itself:** explicitly rejected. The moment the CLI measures, we own a headless-browser dependency tree, a results format, and a support matrix — and we've rebuilt Lighthouse. The agent runs the lab; the harness belongs to the repo being measured.
 - **vs. MCP server:** wrong tool — there's no external system to connect to. Skills are the native shape for method + knowledge.
 
 ### 4.4 Gaps to be honest about (surface these in docs, PRD 06)
 
 - **Mid-session pickup:** Claude Code needs `/reload-skills` (or restart) if installed mid-session; Cursor discovers at startup; Codex per-run. Docs say: "install, then start (or restart) your agent session."
-- **Codex version gate:** some Codex builds require enabling skills; docs carry the one-liner.
+- **Version floors:** Cursor's skills system is documented as of Cursor 2.4 — treat that as the supported baseline in `/docs#agents`. Some Codex builds require enabling skills; docs carry the one-liner.
 - **Bare `makefaster` vs `makefaster <url>`:** the URL form implies the agent is *in the repo that serves that site* — the skill can't fix a site whose code it can't see. Docs must state this plainly: run it in the repo; the URL just tells the lab which deployed experience is the baseline reference.
 - **Non-standard agents:** the README paste-prompt remains the universal fallback and is linked from docs; it is a feature, not an embarrassment.
 
