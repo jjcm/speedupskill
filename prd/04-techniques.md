@@ -21,7 +21,7 @@ Optional anchors per technique (`/techniques#embed-boot-payloads`, `/techniques#
 
 - H1 beat: **"Techniques with receipts."**
 - Subhead: "Everything below moved a real number in a real lab — or measurably failed, and says so. Copy the shape of the fix, not the file names."
-- Provenance line with links: "Source: `SKILL.md` on GitHub · distilled from the DiffUI and bb labs · Infrared lab in progress."
+- Provenance line with links: "Source: `SKILL.md` on GitHub · distilled from the DiffUI, Infrared, and bb labs."
 
 ### 2. Impact-tiered technique sections (mirror SKILL.md structure)
 
@@ -58,11 +58,11 @@ Beat: "Your app's bottleneck isn't in this list? That's what the lab is for." + 
 
 **Stays generic:**
 - Header/subhead framing, section intros (one sentence each), CTA band.
-- Infrared: one italic placeholder line at the bottom of the catalog — "Infrared lab (report scheduling / data-pull caching) in progress; needle-movers land here after its keep/ditch pass." Nothing more until it closes.
 
 ## Sync policy (content ops, not HTML)
 
 - `SKILL.md` in the GitHub repo is canonical. When labs update it, this page is regenerated/re-edited from it. Acceptable v1 process: manual port with a checked-in note of the source commit hash. Do **not** build a live fetch/render pipeline for v1.
+- **Pending at PRD time:** speedupskill PR #1 (unmerged) adds the Infrared keepers (SSR first dashboard payload, `getZonedYmd` Intl cache, lazy dnd-kit, cross-tab cache warming), the bb results, and the 2× thumbnail ladder (128/256/512/1024, list covers pinned at 256 on both dpr) to the catalog. This page renders **merged** SKILL.md only — build it after that PR lands, and update the DiffUI ladder technique (currently 128/256/512) from the merged text rather than hand-porting these notes.
 
 ## Acceptance notes for the HTML port
 

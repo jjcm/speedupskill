@@ -26,11 +26,14 @@ Nav rationale: the order mirrors the visitor's trust journey — understand the 
 
 | Surface | URL | Role |
 |---|---|---|
-| Source repo | github.com/jjcm/speedupskill | Canonical `SKILL.md` + paste-prompt + CLI source; issues = contribution channel |
+| Source repo | github.com/jjcm/speedupskill | Canonical `SKILL.md` + paste-prompt + CLI source; issues = contribution channel. PR #1 (catalog additions: Infrared + bb + 2× thumbs) must merge before `/techniques` is built |
 | npm package | npmjs.com/package/makefaster | Distribution; README there = condensed `/install` with links back to the site |
-| DiffUI lab PR | github.com/jjcm/diffui/pull/139 | Evidence, linked from `/labs#diffui`; labeled "experimental — intentionally unmerged" |
-| bb lab PR | github.com/jjcm/bb/pull/1 | Evidence, linked from `/labs#bb`; same label |
-| Infrared lab | (private, in progress) | Referenced on `/labs#infrared` without links until keep/ditch closes |
+| DiffUI full lab | github.com/jjcm/diffui/pull/139 | Evidence, linked from `/labs#diffui`; labeled "experimental — intentionally unmerged" |
+| DiffUI extracted keepers | github.com/jjcm/diffui/pull/141 (`cursor/speed-lab-filtered-keepers-a66a` @ `0d74c85`) | Evidence, linked from `/labs#diffui`; same label |
+| bb paste lab | github.com/jjcm/bb/pull/1 | Evidence, linked from `/labs#bb`; same label |
+| bb wrapper track | github.com/jjcm/bb/pull/2 | Evidence of a ditched track (keep Electron, keep the harness); same label |
+| bb HUD loop | github.com/jjcm/bb/pull/3 | Evidence of an honest stop (3 misses, −47 ms ceiling); explicitly never-merge |
+| Infrared lab | kaenamiller/infrared PR #1 | Evidence, linked from `/labs#infrared` if the repo is public at launch; otherwise writeup without link |
 
 ## Cross-page contracts
 

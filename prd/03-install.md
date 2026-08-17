@@ -81,7 +81,7 @@ The page *is* the CTA; the terminal block in Step 1 with its copy button is the 
 ## What to pull from the labs vs what stays generic
 
 **From labs:**
-- One reassurance stat under Step 2: "The same loop took a production app's signed-in load from 2642 → 367 ms — see the lab →" (links `/labs#diffui`). Exactly one; this page is procedural, not persuasive.
+- One reassurance stat under Step 2: "The same loop took a production app's signed-in load from 2642 → 395 ms — see the lab →" (links `/labs#diffui`). Exactly one; this page is procedural, not persuasive.
 
 **Stays generic:** everything else. No Infrared mention.
 

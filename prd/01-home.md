@@ -32,7 +32,7 @@ The visual design exists on the DiffUI canvas (`94b208e9-8262-4ace-b3d9-23e62b5b
 ### 2. Hero
 
 - H1 beat: **"Make your app faster. With receipts."** (or equivalent — the required idea: speed + proof/measurement. Avoid "blazingly fast", avoid "AI-powered" as the lead.)
-- Subhead beat: "A skill for coding agents that runs a real speed lab in your repo: measure a user-felt metric, test one hypothesis at a time, keep only what the numbers keep. Distilled from labs that took real apps from 2.6 s to 0.4 s."
+- Subhead beat: "A skill for coding agents that runs a real speed lab in your repo: measure a user-felt metric, test one hypothesis at a time, keep only what the numbers keep. Distilled from labs that took a real app's signed-in load from 2.6 s to under 0.4 s."
 - The four interlocking MEASURE / RESEARCH / TEST / SHIP cards (from the canvas design). Each card gets a one-line caption:
   - **MEASURE** — "Baseline a metric a user can feel. Cold, warm, slow network. Median of runs, written down first."
   - **RESEARCH** — "One hypothesis, stated in one sentence, grounded in what moved the needle before."
@@ -48,11 +48,11 @@ The visual design exists on the DiffUI canvas (`94b208e9-8262-4ace-b3d9-23e62b5b
 
 ### 3. Proof strip (numbers bar)
 
-A horizontal band of 3 stat callouts, each with a source label linking to `/labs`:
+A horizontal band of 3 stat callouts, one per lab, each with a source label linking to its `/labs` anchor:
 
-- **2642 → 367 ms** — signed-in app load, cold, 40 ms RTT (DiffUI lab)
-- **2059 → 10 ms** — 1 MB Markdown paste parse (bb Electron lab)
-- **107 → 0** — JS requests on warm load (DiffUI lab)
+- **2642 → 395 ms** — signed-in app load, cold, 40 ms RTT (DiffUI lab → `/labs#diffui`)
+- **2059 → 10 ms** — 1 MB Markdown paste parse (bb Electron lab → `/labs#bb`; exact figure is 10.05 ms — round only here, `/labs` shows the exact number)
+- **11.2 s → 8.8 s** — product load on Slow 3G (Infrared lab → `/labs#infrared`)
 
 Copy beat under the strip: "Every number above is a median from a measured lab, on an experimental branch, with the methodology public. Nothing here is a synthetic benchmark."
 
@@ -85,13 +85,13 @@ The `npx makefaster` copy chip (nav + hero + repeated above footer). Secondary C
 ## What to pull from the labs vs what stays generic
 
 **From labs (verbatim numbers, keep citations):**
-- DiffUI: 2642 → 367 ms projects cold rtt40; 107 → 0 warm JS requests; brands 2651 → 381.
-- bb: 2059 → 10 ms 1 MB paste parse; load 2494 → 1721 ms route-ready.
+- DiffUI: **2642 → 395 ms** projects cold rtt40 (full lab); 107 → 0 warm JS requests (techniques teaser).
+- bb: **2059 → 10.05 ms** 1 MB paste parse. Do **not** use bb's load numbers (2494 → 1721) anywhere — that improvement did not reproduce in a real browser; the paste win is the user-visible story.
+- Infrared: **11.2 s → 8.8 s** Slow 3G product load (proof strip). Tab-level LCP numbers stay on `/labs#infrared`.
 - The "preloading thumbnails made it slower" anecdote (section 4) — it is the single most credibility-building fact we have.
 
 **Stays generic (no lab dependency):**
 - Hero copy, the four card captions, the "skill not SaaS" column, footer.
-- Do **not** cite Infrared numbers anywhere on this page yet — that lab is still running. Leave a content slot in the proof strip so a third-source stat can be swapped in when Infrared's keep/ditch lands.
 
 ## Acceptance notes for the HTML port
 

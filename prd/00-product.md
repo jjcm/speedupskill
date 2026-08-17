@@ -13,7 +13,7 @@ Make Faster turns a proven working method — the measured speed lab — into a 
 The asset is not code. It is:
 
 1. **A method** (README paste-prompt): measure a user-felt metric → one hypothesis per iteration → keep/revert on numbers → keep/ditch pass before anything reaches main.
-2. **A technique catalog** (SKILL.md): what actually moved needles in real labs — DiffUI signed-in load 2642 → 367 ms cold rtt40, bb 1 MB paste parse 2059 → 10 ms — *including the measured losses* ("do not preload thumbnails", "fetchpriority=high was a wash").
+2. **A technique catalog** (SKILL.md): what actually moved needles in real labs — DiffUI signed-in load **2642 → 395 ms** cold rtt40, bb 1 MB paste parse **2059 → 10.05 ms**, Infrared Slow 3G product load **11.2 → 8.8 s** — *including the measured losses* ("do not preload thumbnails", "fetchpriority=high was a wash", "the Electron migration got ditched").
 
 Every competitor in "make your site fast" is either a scanner that emits generic advice (Lighthouse and its SaaS wrappers) or a consultant. Make Faster is neither: it's the distilled judgment of finished labs, packaged so the user's own agent does the work in the user's own repo, with numbers as the referee. The honesty (documented rejections, unmerged experimental branches) is the moat — nobody selling a dashboard can afford to publish their failures.
 
@@ -121,15 +121,16 @@ Pages (one PRD each, see `SITE_MAP.md` for nav order):
 
 ## 6. Sequencing (dependency order, no calendar estimates)
 
-1. **Repo restructure + npm publish** — `skills/makefaster/` layout, frontmatter rename, `bin/makefaster.js`, publish `makefaster` to npm (claim the name early even if v0). Nothing on the site can show a real install until this exists.
-2. **Site build** from PRDs 01–06 (Frontend Eng; home page design already locked).
-3. **Verification pass** — actually run `npx makefaster` + `makefaster <url>` in fresh Cursor, Claude Code, and Codex sessions; the compatibility table in `/docs` reports only verified behavior.
-4. **Infrared lab closes** → catalog additions flow into SKILL.md → npm patch release → `/labs#infrared` and proof-strip slot fill in.
+1. **Catalog update lands** — speedupskill PR #1 (adds Infrared keepers, bb results, and the 2× thumbnail ladder to SKILL.md) merges first; it is the content source for `/techniques` and part of what the npm package embeds. This is the only lab-adjacent PR that *should* merge — it's catalog, not product code.
+2. **Repo restructure + npm publish** — `skills/makefaster/` layout, frontmatter rename, `bin/makefaster.js`, publish `makefaster` to npm (claim the name early even if v0). Nothing on the site can show a real install until this exists.
+3. **Site build** from PRDs 01–06 (Frontend Eng; home page design already locked).
+4. **Verification pass** — actually run `npx makefaster` + `makefaster <url>` in fresh Cursor, Claude Code, and Codex sessions; the compatibility table in `/docs` reports only verified behavior.
+5. **Future labs** → new evidence flows into SKILL.md → npm patch release → `/techniques` re-render and `/labs` additions. All three founding labs (DiffUI, Infrared, bb) have completed their keep/ditch passes; their numbers are locked in PRDs 01/05.
 
 ## 7. Non-goals
 
 - **Not a hosted Lighthouse SaaS.** No account, no dashboard, no URL-scanning service, no scores. The product runs in the user's repo via the user's agent; their code and numbers never touch our servers.
-- **Not merging the lab PRs.** DiffUI PR #139 and bb PR #1 are evidence, permanently experimental. The site links to them as lab logs and labels them "intentionally unmerged."
+- **Not merging the lab product PRs.** DiffUI PRs #139/#141, bb PRs #1/#2/#3, and Infrared PR #1 are evidence, permanently experimental (bb #3 is explicitly marked never-merge). The site links to them as lab logs and labels them "intentionally unmerged." The one exception is speedupskill PR #1 (catalog additions), which should merge — it's knowledge, not product code.
 - **Not a measurement harness or CI product.** No `makefaster measure` command, no GitHub Action, no perf-budget enforcement — v1 or otherwise, until the skill has earned distribution.
 - **Not a rewrite of the catalog.** SKILL.md content changes only when a lab produces new evidence.
 - **Not a marketplace/plugin play.** No Claude plugin, no skills.sh dependency as the primary path; standard-compliant files on disk are the distribution.

@@ -25,7 +25,7 @@ Reuse the four-card visual system from the landing, but each card expands into a
   - Pick **one user-felt metric**: first content, LCP, TBT, or input latency. Not a synthetic score.
   - Fixture must look like production: signed in, real asset weight, a genuinely large paste.
   - Baseline = median of several runs, recorded cold and (when relevant) warm and slow-network — *written down before touching code*.
-  - Pull-quote beat: "The DiffUI lab ran every measurement at 40 ms RTT and slow-4G. Localhost numbers lie."
+  - Pull-quote beat: "The DiffUI lab ran every measurement at 40 ms RTT and slow-4G. Localhost numbers lie — and so do unrealistic fixtures: an empty two-card grid on Slow 3G showed none of a thumbnail win that was real on production-shaped data."
 - **RESEARCH**
   - One sentence: "X is on the critical path; removing/deferring it should drop metric M."
   - Hypotheses come from the technique catalog — patterns that already moved a needle — plus profiling of *this* repo, not generic best-practice lists.
@@ -48,7 +48,7 @@ Show (as styled static mock, not screenshots requiring upkeep) the three things 
 
 ### 4. Why rejection is the feature
 
-Short manifesto block, 3–4 sentences. Beat: "Most optimization advice is a list of things to add. A lab is a machine for finding out which of them are false in *your* app. In our labs, `fetchpriority=high` was a wash, thumbnail preloading was a regression, and a whole Electron-wrapper rewrite got ditched in favor of keeping Electron. The catalog's 'do not' column is earned, not copied."
+Short manifesto block, 3–5 sentences. Beat: "Most optimization advice is a list of things to add. A lab is a machine for finding out which of them are false in *your* app. In our labs, `fetchpriority=high` was a wash, thumbnail preloading was a regression, three plausible dashboard optimizations (sparkline splits, lazy whole-tab charts, an analytics cache) got measured and ditched, and an entire migrate-off-Electron track was killed in favor of keeping Electron. One lab ran three hypotheses against a ~405 ms HUD, missed on all three, identified a −47 ms ceiling, and concluded the right move was to stop. The catalog's 'do not' column is earned, not copied."
 
 ### 5. What it needs from you
 
@@ -69,12 +69,14 @@ Repeat the `npx makefaster` chip + "then: `makefaster https://yoursite.com`" lin
 ## What to pull from the labs vs what stays generic
 
 **From labs:**
-- Lab-log sample rows: use real DiffUI iteration rows (embed-boot-payload win, thumbnail-preload rejection) and the bb Track B ditch ("wrapper spike ditched; keep Electron") as the example of *ditching an entire track*.
-- The measurement-conditions detail (rtt40 / slow-4G medians) from the DiffUI lab.
+- Lab-log sample rows: use real DiffUI iteration rows (embed-boot-payload win, thumbnail-preload rejection) and the bb PR #2 verdict ("ditch migrating off Electron; keep Electron — and keep the perf harness the track produced") as the example of *ditching an entire track*.
+- bb PR #3 as the example of a lab that ends with "stop": three misses against a ~405 ms production HUD, remaining ceiling ~−47 ms (defer `@bb/server-contract` past first paint), verdict never-merge. Use it in section 4.
+- Infrared's ditch list (sparkline split, lazy whole-tab charts, product-analytics cache) as the section-4 example that rejection happens in every lab, not just one.
+- The measurement-conditions detail (rtt40 / slow-4G medians; DiffUI's empty-grid Slow 3G fixture failing to show a real win — "fixtures must look like production") from the DiffUI lab. That caveat belongs in the MEASURE block's pull-quote territory.
 
 **Stays generic:**
 - The four loop-step explanations (they restate README hard rules — method, not app-specific).
-- "What it needs from you." No Infrared content until that lab closes.
+- "What it needs from you."
 
 ## Acceptance notes for the HTML port
 
