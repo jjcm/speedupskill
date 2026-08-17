@@ -1,6 +1,6 @@
 ---
 name: speedupskill
-description: Use this when speeding up a web or Electron app's load or input. Concrete techniques that moved the needle in measured speed labs (DiffUI boot/LCP, bb large-paste jank) — not generic advice.
+description: Use this when speeding up a web or Electron app's load or input. Concrete techniques that moved the needle in measured speed labs (DiffUI boot/LCP, bb large-paste jank and load, Infrared dashboard LCP/TBT) — not generic advice.
 ---
 
 # Speed up a web / Electron app
@@ -77,9 +77,9 @@ Production thumbs were 512 px for ~120 px tiles. Guideline preview loaded a **16
 **What worked**
 
 - Pipeline `thumbMaxEdge` 512 → **256** (projects LCP 724 → 580 rtt40 / 2312 → 2004 slow4g; **−45 %** cold bytes).
-- 128 px `_thumb_sm` for grid tiles, **lazily materialized** at origin (no backfill). Covers keep 256. Projects LCP 580 → 520; **−238 KB**.
+- **High-DPI floor: every thumb source must be ≥2× the CSS size of the element it fills.** The 128 px `_thumb_sm` grid-tile save (projects LCP 580 → 520, −238 KB, lazily materialized at origin) is **invalid under that rule** — a ~120 px tile at dpr2 needs a ≥256 source. List covers render at 126×61 CSS and need **≥256** as well. Take the byte savings only from rungs that still clear the 2× floor.
 - Guideline preview = thumb derivative; full-res only in lightbox/download (heavy-asset LCP 732 → 552, −103 KB). Immediate or idle “upgrade to full-res” variants **measured worse** (re-fired LCP / extra bytes) — rejected.
-- `srcset`/`sizes` ladder (128/256/512) for cards, refs, covers, tiles. **Cap the ladder at the slot.** Guideline at 1x stays on the 256 rung (`sizes="256px"`); dpr2 must not jump to the full board (596 ms / 497 KB after the cap).
+- `srcset`/`sizes` ladder (128/256/512) for cards, refs, covers, tiles. **Cap the ladder at the slot — but never below the 2× floor above.** Guideline at 1x stays on the 256 rung (`sizes="256px"`); dpr2 must not jump to the full board (596 ms / 497 KB after the cap).
 - `sizes` is a pinned constant that **must track CSS slot width**. Reused `<img>`s must `removeAttribute("srcset")` when the URL is not a thumb, or `srcset` outranks `src` and shows a stale image.
 
 **Do not:** `<link rel="preload">` the first N grid thumbnails. They steal connections and bandwidth from render-critical JS/CSS (projects grid 480 → **557 ms**; slow4g LCP 2444 → **4028 ms**). Reverted. `fetchpriority=high` on covers was a wash — do not keep unmeasurable behavior changes.
@@ -98,15 +98,54 @@ Lab warm wins for images can be a lie (some headless Chromes never disk-cache `I
 
 ---
 
+## Impact: large (dashboard LCP and hot paths)
+
+Infrared: analytics dashboards whose LCP waited on a client fetch after hydration. Numbers are the Sol-filtered set from the lab's `KEEP_DITCH.md`.
+
+### 6. SSR the first dashboard payload — exact query match, fall back to fetch
+
+Render the first dashboard's data into the server response, keyed on an **exact query match**. Anything else — a filter, a param drift — falls back to the normal client fetch, never a wrong payload (same rule as DiffUI's boot map).
+
+**Attributed (LCP)**
+
+| route | LCP |
+|---|---|
+| Performance | 3948 → **2817 ms** (−29 %) |
+| Campaigns | 3592 → 2746 |
+| NvR | 3676 → 2807 |
+| Search Themes | 3690 → 2804 |
+| Product Analytics | 3676 → 2574 |
+| Movers | 3610 → 2765 |
+| Launch Velocity | 3511 → **2339** |
+| Ad Intelligence | 3318 → 2912 |
+
+**Tradeoff:** the bigger HTML costs FCP — **+~150 ms typical**. Ad Intelligence pays **+303 ms FCP / ~594 kB HTML**; that route is a *conditional* keep — decide per route whether the LCP win is worth the FCP price.
+
+### 7. Cache `Intl.DateTimeFormat` per time zone
+
+`getZonedYmd` constructed a formatter per call. One cached formatter per time zone: Launch Velocity TBT **338 → 82 ms (−76 %)**, in ~20 lines.
+
+### 8. Lazy-load the dnd-kit layout editor
+
+Only the Customize flow needs it. Performance route **−21.4 kB gzip**.
+
+### 9. Warm a sibling dashboard's cache from the pull you already did
+
+A Performance pull warms the **existing** NvR cache — same invalidation keys, no new cache lifecycle. NvR **37.6 → 7.2 ms** after a Performance pull.
+
+**Ditched (measured):** lazy recharts sparkline (LCP 3948 → 3957 — the chart *is* the LCP); lazy-loading whole-tab charts (LCP **+157 ms**); a product-analytics data cache (cold path got worse).
+
+---
+
 ## Impact: input path (Electron / editors)
 
-bb composer: pasting a ~1 MB minified-JS line (dense in `` ` `` / `_` / `*` / `/`) froze for seconds and left **~20 ms of pure JS per subsequent keystroke**.
+bb composer: pasting a ~1 MB minified-JS line (dense in `` ` `` / `_` / `*` / `/`) froze for seconds and left **~20 ms of pure JS per subsequent keystroke**. The same lab's load pass (Sol-filtered): `/` route-ready **2494 → 1721 ms (−31 %)** — measured in Linux Chromium on the lab VM, not the Electron shell; real Electron numbers will differ.
 
-### 6. Large paste: O(n) parse, no full-text rescan per keystroke
+### 10. Large paste: O(n) parse, no full-text rescan per keystroke
 
 | cost at 1 MB | before | after |
 |---|---|---|
-| rich-text Markdown parse (paste/mount/setContent) | **2059 ms** (571 ms @ 512 KB — superlinear) | **11.6 ms** (linear 128 KB–1 MB) |
+| rich-text Markdown parse (paste/mount/setContent) | **2059 ms** (571 ms @ 512 KB — superlinear) | **10.05 ms** (linear 128 KB–1 MB, Sol-filtered) |
 | decoration serialize + rule regex, every keystroke | ~8 ms | position-map existing decorations; full rebuild deferred ≤ 200 ms on docs > 10 k chars |
 | typeahead trigger (`textBetween(0, caret)` + regex) | 2.5 ms, twice per keystroke | 256-char window before the caret |
 | value-sync `JSON.stringify` ×2 per keystroke | 3.1 ms each | structural compare, reference equality |
@@ -130,7 +169,7 @@ bb composer: pasting a ~1 MB minified-JS line (dense in `` ` `` / `_` / `*` / `/
 
 ThumbHash is a feature, not a speedup. DiffUI paid **+11–25 ms** rtt40 / **+55–75 ms** slow4g on image routes for ~2.7 KB of hashes + 2 modules. Keep it only if “never a broken-image icon” is the product requirement.
 
-### 7. ThumbHash: average color now, budgeted decode, encode off the GET path
+### 11. ThumbHash: average color now, budgeted decode, encode off the GET path
 
 **Do**
 
@@ -164,6 +203,8 @@ ThumbHash is a feature, not a speedup. DiffUI paid **+11–25 ms** rtt40 / **+55
 | Encode hashes on list GET | Synchronous decode+encode on the cold path. Write-time hook + SELECT-only serve. |
 | Burst-decode placeholders | 42 ms hitch at 200 images; TBT spike on real hardware. Budgeted rAF drip. |
 | Further JS splits after the whale is gone | Census: ~15 ms expected, below noise, high entanglement. Reject without implementing. |
+| Lazy-load the chart that *is* the LCP | Infrared: lazy sparkline LCP 3948 → **3957**; lazy whole-tab charts **+157 ms**. Deferring the LCP element defers the metric. |
+| Add a data cache without measuring cold | Infrared product-analytics cache made the cold path worse. Warm an *existing* cache with shared invalidation keys instead. |
 | Quadratic markdown / full-doc regex per keystroke | 2 s paste freeze; ~20 ms JS/keystroke at 1 MB. Linear parse; windowed scans; deferred rebuilds. |
 | `JSON.stringify` draft or re-render thread on every input | 3+ ms × N plus a full timeline render, every character. |
 | SVG `feDisplacementMap` for ink / bleed | **Unrelated.** That is a visual/ink job, not a load or input speed lab. Do not mix it in. |
@@ -175,9 +216,9 @@ ThumbHash is a feature, not a speedup. DiffUI paid **+11–25 ms** rtt40 / **+55
 
 Score every kept iteration on **speed** (attributed ms), **complexity**, and **maintainability**. A byte win that does not move LCP/TBT is a candidate to ditch.
 
-**Usually take:** workspace-scoped embedded boot payloads; import-map / content-hash immutable JS; route-aware modulepreloads of *this* route only; image ladder matching the CSS slot; success-only `/files/` cache; O(n) paste parse; dropping per-keystroke stringify/rerender.
+**Usually take:** workspace-scoped embedded boot payloads; SSR’d first dashboard payload with exact-query fallback; import-map / content-hash immutable JS; route-aware modulepreloads of *this* route only; image ladder matching the CSS slot (≥2× floor); success-only `/files/` cache; per-time-zone formatter caches; warming an existing cache with shared invalidation keys; O(n) paste parse; dropping per-keystroke stringify/rerender.
 
-**Usually ditch this pass (even if “kept” in the lab):** gzip at origin when the CDN already gzips; lazy view-module splits whose LCP is flat; async fonts; deferring billing JS that is not on the first paint of other routes; lab TLS listeners and harnesses; ThumbHash (UX floor, measured *cost* on FCP/LCP — keep only if broken-image flash is the product requirement).
+**Usually ditch this pass (even if “kept” in the lab):** gzip at origin when the CDN already gzips; lazy view-module splits whose LCP is flat; lazy-loading the chart that is the LCP; new data caches whose cold path measured worse; async fonts; deferring billing JS that is not on the first paint of other routes; lab TLS listeners and harnesses; ThumbHash (UX floor, measured *cost* on FCP/LCP — keep only if broken-image flash is the product requirement).
 
 **Take only with pinning tests:** mirrored server/client boot logic (workspace cookie, path keys, preload lists); `sizes` vs CSS; cache headers applied at `WriteHeader` on 2xx/3xx only.
 
@@ -186,5 +227,5 @@ Score every kept iteration on **speed** (attributed ms), **complexity**, and **m
 ## Sources
 
 - DiffUI: [PR #139](https://github.com/jjcm/diffui/pull/139) (`cursor/speed-lab-autoresearch-b738`), `SPEED_LAB.md` iteration inventory. Headline load times are the pre-ThumbHash kept set; ThumbHash is a measured UX add-on (projects ends at 395 / 1455 ms with it).
-- bb: [PR #1](https://github.com/jjcm/bb/pull/1) — composer jank on large minified-JS paste.
-- Infrared (`kaenamiller/infrared`): **pending** — lab still running; no SPEED_LAB.md or PR at draft time.
+- bb: [PR #1](https://github.com/jjcm/bb/pull/1) — composer jank on large minified-JS paste, plus the load pass. Sol-filtered: `/` route-ready 2494 → 1721 ms (−31 %) in Linux Chromium on the VM; 1 MB Markdown parse 2059 → 10.05 ms.
+- Infrared (`kaenamiller/infrared`): [PR #1](https://github.com/kaenamiller/infrared/pull/1) (`cursor/speed-lab-infrared-7590`), `KEEP_DITCH.md` — dashboard SSR payloads, formatter cache, lazy layout editor, cache warming. Numbers above are the Sol-filtered set.

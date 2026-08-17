@@ -7,8 +7,8 @@ Use it when load time, LCP, or input jank is the job. The skill (`SKILL.md`) is 
 Sources (experimental, not merged as-is):
 
 - DiffUI signed-in load ([PR #139](https://github.com/jjcm/diffui/pull/139), `SPEED_LAB.md` on `cursor/speed-lab-autoresearch-b738`) — projects **2642 → 367 ms** rtt40 cold; every first-class route ~5.6–7.2×; warm JS requests **107 → 0**.
-- bb composer paste ([PR #1](https://github.com/jjcm/bb/pull/1)) — 1 MB minified-JS paste: Markdown parse **2059 → 11.6 ms**; ~20 ms of per-keystroke JS removed.
-- Infrared: pending (lab still running; no SPEED_LAB.md or PR yet).
+- bb composer paste + load ([PR #1](https://github.com/jjcm/bb/pull/1)) — 1 MB minified-JS paste: Markdown parse **2059 → 10.05 ms** (Sol-filtered); ~20 ms of per-keystroke JS removed. Load: `/` route-ready **2494 → 1721 ms** (−31 %, Linux Chromium on the VM — not the Electron shell).
+- Infrared dashboards ([PR #1](https://github.com/kaenamiller/infrared/pull/1), `KEEP_DITCH.md` on `cursor/speed-lab-infrared-7590`) — SSR’d first dashboard payload: LCP −29 % on Performance (**3948 → 2817 ms**) with comparable drops on seven other routes; `Intl.DateTimeFormat` cached per time zone: TBT **338 → 82 ms**.
 
 ---
 
@@ -31,6 +31,8 @@ You are running a **speed lab** in this repo. Goal: make a real, user-felt path 
 
 **Boot / load (web app)**
 - The first paint is waiting on unused workspace or list data. Resolve the *active* workspace on the server (cookie → membership → default) and **embed only the payloads that route needs** in the shell HTML (session, first list page, detail for deep links). Path-key drift must fall back to a live fetch, not a wrong payload.
+- Dashboard LCP is waiting on a client fetch after hydration. SSR the first dashboard's payload on an **exact query match**, fall back to the normal fetch otherwise. Watch the FCP tradeoff — a huge embedded payload can cost hundreds of ms of FCP; decide per route.
+- A hot formatter or parser is constructed per call (`Intl.DateTimeFormat` etc.). Cache one per key (time zone) — a ~20-line change can cut TBT by most of its value.
 - The critical JS graph includes views this route never uses. Split by route; preload *this* route’s lazy subtree from the server so deep links are not a serial second wave. Trim chrome that is not on the first paint.
 - Warm loads revalidate every module (`no-cache` / 304 storm). Content-hash the URLs (import map or equivalent) and serve them immutable. Deploy must flip hashes atomically with HTML.
 - Images: serve a rung that matches the CSS slot (`srcset`/`sizes` pinned to layout, not a jump to the full board). Cache write-once `/files/` **success-only** (2xx/3xx at `WriteHeader` time — never cache 404/502). Canonical rasters can be immutable; parameter-dependent derivatives need a bounded max-age.
@@ -46,6 +48,8 @@ You are running a **speed lab** in this repo. Goal: make a real, user-felt path 
 - `fetchpriority=high` without a measured LCP win.
 - Cache error responses; `immutable` on retunable derivatives.
 - Encode placeholder hashes on the cold list path; burst-decode them in one frame.
+- Lazy-load the chart that *is* the LCP — deferring the LCP element defers the metric.
+- Add a new data cache without measuring the cold path; warm an *existing* cache (same invalidation keys) instead.
 - SVG `feDisplacementMap` / ink-bleed visual work — that is a different job, not a speed lab.
 - High-entanglement JS splits whose census says the win is below the noise floor.
 
