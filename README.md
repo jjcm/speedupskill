@@ -4,6 +4,8 @@ A practical skill for coding agents: **how to actually speed up a web or Electro
 
 Use it when load time, LCP, or input jank is the job. The skill (`SKILL.md`) is the technique catalog. The block below is a self-contained prompt you can drop into any agent working in *your* repo.
 
+This is being packaged as **`npx makefaster`** ([makefaster.dev](https://makefaster.dev)) — product plan and site PRDs live in [`prd/`](prd/).
+
 Sources (experimental, not merged as-is):
 
 - DiffUI signed-in load ([PR #139](https://github.com/jjcm/diffui/pull/139), `SPEED_LAB.md` on `cursor/speed-lab-autoresearch-b738`) — projects **2642 → 367 ms** rtt40 cold; every first-class route ~5.6–7.2×; warm JS requests **107 → 0**.
