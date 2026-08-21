@@ -13,6 +13,19 @@ Numbers below are from real labs. Copy the *shape* of the fix, not the file name
 
 ---
 
+## Run it as a packaged loop: `npx makefaster`
+
+This skill's loop discipline is packaged as [makefaster](https://github.com/jjcm/makefaster). Run `npx makefaster` in a site repo and it:
+
+1. detects the agent CLIs already installed (Cursor Agent, Claude Code, Codex — it drives *your* install and never bundles a model) and asks which one should run the loop **before anything starts**;
+2. imports the live top-50 improvement categories from the makefaster leaderboard (`/data/improvements.json`) as a checklist of likely wins — a guide of what has worked across sites, not a script to apply blindly;
+3. profiles a user-felt metric (Lighthouse when available, else the lightest real measurement the machine can produce; cold + warm; median of ≥3 runs, spread = noise floor), then loops exactly as above: one hypothesis per iteration, measure, keep or revert with numbers;
+4. stops after **5 consecutive attempts with no serious improvement** — serious = beats the measured noise floor and moves the north-star metric by ≥5 % or ≥20 ms, and an FCP-only win that regresses LCP does not count — then offers three things: loop more (miss counter resets), submit the site's stats to the public [site leaderboard](https://github.com/jjcm/makefaster) (URL + favicon are displayed), and/or submit anonymous improvements data (category names + deltas only, no URL) that grows the shared checklist for everyone.
+
+The operational loop skill lives at [`packages/skill/SKILL.md`](https://github.com/jjcm/makefaster/blob/main/packages/skill/SKILL.md) in that repo; the document you are reading is its technique catalog — read it when picking hypotheses.
+
+---
+
 ## Impact: largest (boot payload and critical JS)
 
 These were the 5–12× wins. Do them before touching images or micro-splits.
@@ -188,3 +201,4 @@ Score every kept iteration on **speed** (attributed ms), **complexity**, and **m
 - DiffUI: [PR #139](https://github.com/jjcm/diffui/pull/139) (`cursor/speed-lab-autoresearch-b738`), `SPEED_LAB.md` iteration inventory. Headline load times are the pre-ThumbHash kept set; ThumbHash is a measured UX add-on (projects ends at 395 / 1455 ms with it).
 - bb: [PR #1](https://github.com/jjcm/bb/pull/1) — composer jank on large minified-JS paste.
 - Infrared (`kaenamiller/infrared`): **pending** — lab still running; no SPEED_LAB.md or PR at draft time.
+- makefaster ([jjcm/makefaster](https://github.com/jjcm/makefaster)): the packaged `npx makefaster` loop, its operational skill, and the community leaderboards this catalog's checklist is imported from.
